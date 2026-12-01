@@ -10,15 +10,11 @@ export interface Announcement {
 	url?: string;
 }
 
-const ENDPOINT = "https://bloom.sehaz.space/announcements.json";
 const CACHE_KEY = "bloom-announcement-cache";
 const CACHE_AT_KEY = "bloom-announcement-cache-at";
 const DISMISSED_KEY = "bloom-announcement-dismissed";
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
-const FETCH_TIMEOUT_MS = 15000;
 
-/** Shared so the notch and settings windows don't double-fetch on startup. */
-let inflight: Promise<Announcement | null> | null = null;
 
 function normalize(data: unknown): Announcement | null {
 	if (!data || typeof data !== "object") return null;
@@ -44,23 +40,10 @@ function readCached(): Announcement | null {
 	}
 }
 
+// Offline build: announcements used to be fetched from bloom.sehaz.space.
+// Nothing is requested now; the hook simply never has an announcement.
 function fetchAnnouncement(): Promise<Announcement | null> {
-	if (!inflight) {
-		inflight = (async () => {
-			const controller = new AbortController();
-			const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-			try {
-				const res = await fetch(ENDPOINT, { cache: "no-store", signal: controller.signal });
-				if (!res.ok) throw new Error(`HTTP ${res.status}`);
-				return normalize(await res.json());
-			} finally {
-				clearTimeout(timer);
-			}
-		})().finally(() => {
-			inflight = null;
-		});
-	}
-	return inflight;
+	return Promise.resolve(null);
 }
 
 /**

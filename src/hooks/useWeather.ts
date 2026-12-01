@@ -15,39 +15,6 @@ import {
 } from "lucide-react";
 import { t, useTranslation } from "../i18n";
 
-// WMO weather interpretation codes
-// https://open-meteo.com/en/docs#weathervariables
-const WMO_CODES: Record<number, string> = {
-	0: "weather.conditions.clear",
-	1: "weather.conditions.mostlyClear",
-	2: "weather.conditions.partlyCloudy",
-	3: "weather.conditions.overcast",
-	45: "weather.conditions.fog",
-	48: "weather.conditions.fog",
-	51: "weather.conditions.drizzle",
-	53: "weather.conditions.drizzle",
-	55: "weather.conditions.drizzle",
-	56: "weather.conditions.freezingDrizzle",
-	57: "weather.conditions.freezingDrizzle",
-	61: "weather.conditions.rain",
-	63: "weather.conditions.rain",
-	65: "weather.conditions.rain",
-	66: "weather.conditions.freezingRain",
-	67: "weather.conditions.freezingRain",
-	71: "weather.conditions.snow",
-	73: "weather.conditions.snow",
-	75: "weather.conditions.snow",
-	77: "weather.conditions.snow",
-	80: "weather.conditions.showers",
-	81: "weather.conditions.showers",
-	82: "weather.conditions.showers",
-	85: "weather.conditions.snowShowers",
-	86: "weather.conditions.snowShowers",
-	95: "weather.conditions.thunderstorm",
-	96: "weather.conditions.thunderstorm",
-	99: "weather.conditions.thunderstorm"
-};
-
 // Condition values cached before i18n held English labels; map them back to
 // keys so an upgraded install keeps the right label and icon until the next
 // successful fetch.
@@ -116,88 +83,18 @@ function getWeatherIcon(conditionKey: string, isDay = true): ComponentType<Lucid
 	}
 }
 
+// Offline build: no weather provider and no IP geolocation. These stubs keep
+// the hook's shape; the hook is never enabled because OFFLINE_BUILD is true.
 async function fetchWeatherForCoords(
-	latitude: number,
-	longitude: number,
-	unit: string
+	_latitude: number,
+	_longitude: number,
+	_unit: string
 ): Promise<WeatherState> {
-	const unitParam = unit === "fahrenheit" ? "&temperature_unit=fahrenheit" : "";
-	const response = await fetch(
-		`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day&timezone=auto${unitParam}`
-	);
-
-	if (!response.ok) {
-		throw new Error(`Weather API returned ${response.status}`);
-	}
-
-	const data = await response.json();
-
-	if (!data?.current?.temperature_2m) {
-		throw new Error("Invalid weather API response shape");
-	}
-
-	const temp = Math.round(data.current.temperature_2m);
-	const code = data.current.weather_code;
-	const conditionKey = WMO_CODES[code] || "weather.conditions.unknown";
-	const isDay = data.current.is_day === 1;
-
-	return {
-		temperature: temp,
-		weatherConditionKey: conditionKey,
-		weatherIcon: getWeatherIcon(conditionKey, isDay)
-	};
+	throw new Error("Weather is disabled in the offline build");
 }
 
 async function resolveLocation(): Promise<ResolvedLocation> {
-	// 1. Check saved coordinates from the backend settings file.
-	try {
-		const settings = (await invoke("load_settings").catch(() => ({}))) as Record<string, any>;
-		const savedLat = settings["bloom-weather-lat"];
-		const savedLon = settings["bloom-weather-lon"];
-		const savedCity = settings["bloom-weather-city"] || localStorage.getItem("bloom-weather-city");
-
-		if (savedLat && savedLon) {
-			return {
-				lat: parseFloat(savedLat),
-				lon: parseFloat(savedLon),
-				city: savedCity || undefined
-			};
-		}
-	} catch {
-		// continue to IP geolocation
-	}
-
-	// 2. Try IP-based geolocation
-	try {
-		const res = await fetch("https://ipapi.co/json/");
-		if (res.ok) {
-			const data = await res.json();
-			const lat = data.latitude || data.lat;
-			const lon = data.longitude || data.lon;
-			if (lat && lon) {
-				return { lat, lon, city: data.city || undefined };
-			}
-		}
-	} catch {
-		// try fallback
-	}
-
-	// 3. Fallback IP geolocation. ip-api.com's free tier is HTTP-only: the
-	// https:// endpoint answers 403 unless the request carries a paid key.
-	try {
-		const res = await fetch("http://ip-api.com/json/?fields=status,lat,lon,city,country");
-		if (res.ok) {
-			const data = await res.json();
-			if (data.lat && data.lon) {
-				return { lat: data.lat, lon: data.lon, city: data.city || undefined };
-			}
-		}
-	} catch {
-		// fall through to default
-	}
-
-	// 4. Default to Delhi
-	return { lat: DELHI_LAT, lon: DELHI_LON, city: "Delhi" };
+	return { lat: DELHI_LAT, lon: DELHI_LON, city: undefined };
 }
 
 async function persistWeather(temp: number | null, condition: string): Promise<void> {

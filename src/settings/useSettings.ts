@@ -1,5 +1,4 @@
 import {
-	getLocale,
 	normalizeLanguageSetting,
 	resolveLanguage,
 	setLocale,
@@ -489,39 +488,11 @@ export function useSettings() {
 		};
 	}, []);
 
-	// ── City search debounce ──
+	// ── City search ──
+	// Offline build: city lookup used Open-Meteo's geocoding API, so it is gone.
 	useEffect(() => {
-		if (cityName.trim().length < 2) {
-			setCitySearchResults([]);
-			setShowCityDropdown(false);
-			return;
-		}
-
-		const timeout = setTimeout(async () => {
-			try {
-				const res = await fetch(
-					`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=${getLocale()}&format=json`
-				);
-				const data = await res.json();
-				if (data.results && data.results.length > 0) {
-					setCitySearchResults(
-						data.results.map((r: any) => ({
-							name: r.name,
-							country: r.country || "",
-							latitude: r.latitude,
-							longitude: r.longitude
-						}))
-					);
-					setShowCityDropdown(true);
-				} else {
-					setCitySearchResults([]);
-				}
-			} catch {
-				setCitySearchResults([]);
-			}
-		}, 300);
-
-		return () => clearTimeout(timeout);
+		setCitySearchResults([]);
+		setShowCityDropdown(false);
 	}, [cityName]);
 
 	// ── Update checker ──
