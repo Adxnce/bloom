@@ -170,7 +170,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.notch.compactGlow` | Compact Glow |
 | `settings.notch.compactGlowDesc` | Glow around collapsed thumbnail |
 | `settings.notch.weather` | Weather Status |
-| `settings.notch.weatherAuto` | Auto-detect location |
+| `settings.notch.weatherAuto` | Choose your city |
 | `settings.notch.cityPlaceholder` | Search city... |
 | `settings.notch.cityClear` | Clear city |
 

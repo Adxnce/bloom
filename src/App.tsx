@@ -1,4 +1,3 @@
-import { OFFLINE_BUILD } from "./offline";
 import { motion, AnimatePresence, useAnimation } from "framer-motion";
 import { useEffect, useLayoutEffect, useState, useCallback, useMemo, useRef, memo } from "react";
 import { listen } from "@tauri-apps/api/event";
@@ -1085,7 +1084,7 @@ function App() {
 
 	// Settings state
 	const [settingsWeatherEnabled, setSettingsWeatherEnabled] = useState(
-		() => !OFFLINE_BUILD && localStorage.getItem("bloom-weather-enabled") !== "false"
+		() => localStorage.getItem("bloom-weather-enabled") !== "false"
 	);
 	const [calendarMondayFirst, setCalendarMondayFirst] = useState(
 		() => localStorage.getItem("bloom-calendar-monday-first") === "true"
@@ -1161,7 +1160,7 @@ function App() {
 		weatherIcon: WeatherIcon,
 		cityName,
 		tempUnit
-	} = useWeather(!OFFLINE_BUILD && settingsWeatherEnabled);
+	} = useWeather(settingsWeatherEnabled);
 
 	useEffect(() => {
 		if (!windowLabel) return;
@@ -1180,7 +1179,7 @@ function App() {
 				};
 
 				setLocale(resolveLanguage(getVal("bloom-language")));
-				setSettingsWeatherEnabled(!OFFLINE_BUILD && getVal("bloom-weather-enabled", "true") !== "false");
+				setSettingsWeatherEnabled(getVal("bloom-weather-enabled", "true") !== "false");
 				setSettingsCalendarEnabled(getVal("bloom-calendar-enabled", "true") !== "false");
 				setCalendarMondayFirst(getVal("bloom-calendar-monday-first", "false") === "true");
 				setSettingsControlsPanelEnabled(
@@ -1300,7 +1299,7 @@ function App() {
 	// Settings sync — consolidated dispatch for all settings events
 	useSettingsSync(
 		{
-			"bloom-weather-enabled": (v: boolean) => setSettingsWeatherEnabled(!OFFLINE_BUILD && v),
+			"bloom-weather-enabled": setSettingsWeatherEnabled,
 			"bloom-calendar-enabled": setSettingsCalendarEnabled,
 			"bloom-calendar-monday-first": setCalendarMondayFirst,
 			"bloom-notch-command-center-enabled": setSettingsControlsPanelEnabled,

@@ -129,7 +129,7 @@
 			"compactGlow": "Compact Glow",
 			"compactGlowDesc": "Glow around collapsed thumbnail",
 			"weather": "Weather Status",
-			"weatherAuto": "Auto-detect location",
+			"weatherAuto": "Choose your city",
 			"cityPlaceholder": "Search city...",
 			"cityClear": "Clear city"
 		},

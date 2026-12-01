@@ -129,7 +129,7 @@
 			"compactGlow": "Brillo compacto",
 			"compactGlowDesc": "Brillo alrededor de la miniatura contraída",
 			"weather": "Estado del clima",
-			"weatherAuto": "Detectar ubicación automáticamente",
+			"weatherAuto": "Elige tu ciudad",
 			"cityPlaceholder": "Buscar ciudad...",
 			"cityClear": "Borrar ciudad"
 		},

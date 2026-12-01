@@ -129,7 +129,7 @@
       "compactGlow": "Halo compact",
       "compactGlowDesc": "Halo autour de la pochette en mode réduit",
       "weather": "Météo",
-      "weatherAuto": "Détecter automatiquement la position",
+      "weatherAuto": "Choisissez votre ville",
       "cityPlaceholder": "Rechercher une ville...",
       "cityClear": "Effacer la ville"
     },

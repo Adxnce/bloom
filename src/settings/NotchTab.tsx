@@ -1,4 +1,3 @@
-import { OFFLINE_BUILD } from "../offline";
 import { t, useTranslation } from "../i18n";
 import {
 	PanelTop,
@@ -414,9 +413,7 @@ export function NotchTab({
 				</SettingRow>
 			</div>
 
-			{!OFFLINE_BUILD && (
-				<>
-				<div className="setting-group-label">{t("settings.groups.weather")}</div>
+			<div className="setting-group-label">{t("settings.groups.weather")}</div>
 			<div className="setting-group">
 				<SettingRow
 					previewId="weather-status"
@@ -489,8 +486,6 @@ export function NotchTab({
 					</div>
 				)}
 			</div>
-				</>
-				)}
 
 			<div className="setting-group-label">{t("settings.groups.widgets")}</div>
 			<div className="setting-group">
